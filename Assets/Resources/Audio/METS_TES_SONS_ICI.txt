@@ -1,0 +1,9 @@
+Mets tes fichiers audio dans ce dossier !
+
+Renomme-les exactement comme ceci :
+- jump (ex: jump.mp3 ou jump.wav) -> Joué quand l'oiseau saute.
+- hit (ex: hit.mp3 ou hit.wav) -> Joué lors d'une collision / Game Over.
+- score (ex: score.mp3 ou score.wav) -> Joué quand tu marques un point.
+- music (ex: music.mp3 ou music.wav) -> Musique d'ambiance en boucle.
+
+Formats acceptés : .mp3, .wav, .ogg.
