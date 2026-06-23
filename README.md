@@ -2,6 +2,8 @@
 
 Un clone personnalisé de Flappy Bird développé sous Unity 6.5, arborant un thème désertique inspiré de Tombouctou avec des mécaniques de jeu avancées et un système audio dynamique.
 
+![Aperçu de Tombouctou Bird](readme.png)
+
 ## 🎮 Fonctionnalités
 
 - **Thème Tombouctou & Désert** : Décor avec mosquée du désert, couleurs dorées/orangées et éléments d'interface style briques de terre.
