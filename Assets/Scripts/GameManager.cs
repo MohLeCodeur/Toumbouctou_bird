@@ -11,7 +11,8 @@ public class GameManager : MonoBehaviour
     private Text titleText;
     private Text subtitleText;
     private int score;
-    private MeshRenderer backgroundRenderer;
+    private Camera mainCamera;
+    private Image dayNightOverlay;
 
     private Text soundButtonText;
     private Text musicBtnText;
@@ -61,11 +62,12 @@ public class GameManager : MonoBehaviour
             gameOver = GameObject.Find("GameOver");
         }
 
-        // Cache the background renderer for Day/Night cycle tinting
-        GameObject bgObj = GameObject.Find("Background");
-        if (bgObj != null)
+        // Cache the main camera for Day/Night cycle tinting via backgroundColor
+        mainCamera = Camera.main;
+        if (mainCamera != null)
         {
-            backgroundRenderer = bgObj.GetComponent<MeshRenderer>();
+            mainCamera.clearFlags = CameraClearFlags.SolidColor;
+            mainCamera.backgroundColor = Color.black; // will be overridden at Play()
         }
 
         // Ensure gameOver is deactivated at start so it doesn't overlap the title menu
@@ -163,6 +165,21 @@ public class GameManager : MonoBehaviour
             homeOutline.effectColor = new Color(0f, 0f, 0f, 0.5f);
             homeOutline.effectDistance = new Vector2(3f, -3f);
             homeBtnObj.SetActive(false);
+
+            // Create Day/Night cycle overlay (full-screen semi-transparent Image, below UI buttons)
+            GameObject overlayObj = new GameObject("DayNightOverlay");
+            overlayObj.transform.SetParent(canvasTransform, false);
+            // Place BEFORE other UI so it renders behind buttons/text
+            overlayObj.transform.SetAsFirstSibling();
+            RectTransform overlayRect = overlayObj.AddComponent<RectTransform>();
+            overlayRect.anchorMin = Vector2.zero;
+            overlayRect.anchorMax = Vector2.one;
+            overlayRect.offsetMin = Vector2.zero;
+            overlayRect.offsetMax = Vector2.zero;
+            dayNightOverlay = overlayObj.AddComponent<Image>();
+            dayNightOverlay.color = new Color(0f, 0f, 0f, 0f); // Fully transparent at start
+            // Disable raycast so it doesn't block button clicks
+            dayNightOverlay.raycastTarget = false;
 
             // Create Settings Overlay Panel
             settingsPanel = new GameObject("SettingsPanel");
@@ -565,11 +582,8 @@ public class GameManager : MonoBehaviour
             musicSource.Play();
         }
 
-        // Reset background tint
-        if (backgroundRenderer != null)
-        {
-            backgroundRenderer.material.color = Color.white;
-        }
+        // Reset day/night overlay to transparent (daytime)
+        SetBackgroundTint(new Color(0f, 0f, 0f, 0f));
 
         Time.timeScale = 1f;
         if (player != null)
@@ -738,35 +752,54 @@ public class GameManager : MonoBehaviour
         return score;
     }
 
+    private void SetBackgroundTint(Color color)
+    {
+        if (dayNightOverlay != null)
+        {
+            dayNightOverlay.color = color;
+        }
+    }
+
+    private Color GetBackgroundTint()
+    {
+        if (dayNightOverlay != null)
+        {
+            return dayNightOverlay.color;
+        }
+        return new Color(0f, 0f, 0f, 0f);
+    }
+
     private void Update()
     {
         // Day/Night Cycle based on Score
-        if (backgroundRenderer != null && Time.timeScale > 0f)
+        if (dayNightOverlay != null && Time.timeScale > 0f)
         {
-            Color targetColor = Color.white;
-            
+            Color targetColor;
+
             if (score >= 25)
             {
-                // Dawn/Sunrise tint (warm peach)
-                targetColor = new Color(1f, 0.75f, 0.6f);
+                // Aube / Lever de soleil (chaud orangé, semi-transparent)
+                targetColor = new Color(0.99f, 0.45f, 0.0f, 0.45f);
             }
             else if (score >= 15)
             {
-                // Midnight tint (deep blue-purple)
-                targetColor = new Color(0.15f, 0.15f, 0.35f);
+                // Nuit profonde (bleu nuit indigo)
+                targetColor = new Color(0.0f, 0.0f, 0.12f, 0.72f);
             }
             else if (score >= 5)
             {
-                // Night tint (soft twilight blue)
-                targetColor = new Color(0.4f, 0.4f, 0.6f);
+                // Crépuscule (violet poussiéreux)
+                targetColor = new Color(0.18f, 0.0f, 0.28f, 0.55f);
             }
             else
             {
-                // Day/Sunset (normal texture)
-                targetColor = Color.white;
+                // Journée (transparent - décor normal visible)
+                targetColor = new Color(0f, 0f, 0f, 0f);
             }
-            
-            backgroundRenderer.material.color = Color.Lerp(backgroundRenderer.material.color, targetColor, 1.5f * Time.deltaTime);
+
+            Color currentColor = GetBackgroundTint();
+            Color nextColor = Color.Lerp(currentColor, targetColor, 2f * Time.deltaTime);
+            SetBackgroundTint(nextColor);
         }
     }
 }
